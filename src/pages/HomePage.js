@@ -7,60 +7,31 @@ import PerksSection from '../components/PerksSection';
 import BusinessBenefitsSection from '../components/BusinessBenefitsSection';
 import NewsletterSection from '../components/NewsletterSection';
 import { useCart } from '../context/CartContext';
-import { promoCards, perks, storeStats, filterChips } from '../data/storeData';
-import { fetchCategoryNavigation, fetchProductFilters, fetchProducts } from '../services/productApi';
-
-const categoryTones = ['sun', 'mint', 'ink', 'peach', 'sand', 'berry', 'sky', 'lime'];
+import { promoCards, perks, storeStats, filterChips, featuredCategoryTiles } from '../data/storeData';
+import { fetchProducts } from '../services/productApi';
 
 function HomePage() {
   const { addItem } = useCart();
   const [products, setProducts] = useState([]);
-  const [categoryCards, setCategoryCards] = useState([]);
+  const [categoryCards, setCategoryCards] = useState(featuredCategoryTiles);
 
   useEffect(() => {
     let cancelled = false;
 
     const loadHomeData = async () => {
       try {
-        const [catalogData, navigationData, filterData] = await Promise.all([
-          fetchProducts({ page: 0, size: 8, sort: 'popular', inStock: true }),
-          fetchCategoryNavigation().catch(() => null),
-          fetchProductFilters()
-        ]);
+        const catalogData = await fetchProducts({ page: 0, size: 8, sort: 'popular', inStock: true });
 
         if (cancelled) {
           return;
         }
 
         setProducts(catalogData.items || []);
-
-        if (Array.isArray(navigationData) && navigationData.length > 0) {
-          setCategoryCards(
-            navigationData.slice(0, 8).map((item, index) => ({
-              title: item.name,
-              subtitle: item.description || 'Смотреть в каталоге',
-              tone: categoryTones[index % categoryTones.length]
-            }))
-          );
-          return;
-        }
-
-        if (Array.isArray(filterData.categories) && filterData.categories.length > 0) {
-          setCategoryCards(
-            filterData.categories.slice(0, 8).map((title, index) => ({
-              title,
-              subtitle: 'Смотреть в каталоге',
-              tone: categoryTones[index % categoryTones.length]
-            }))
-          );
-          return;
-        }
-
-        setCategoryCards([]);
+        setCategoryCards(featuredCategoryTiles);
       } catch {
         if (!cancelled) {
           setProducts([]);
-          setCategoryCards([]);
+          setCategoryCards(featuredCategoryTiles);
         }
       }
     };

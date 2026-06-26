@@ -4,6 +4,7 @@ import CatalogProductCard from '../components/CatalogProductCard';
 import FiltersPanel from '../components/FiltersPanel';
 import Pagination from '../components/Pagination';
 import { useCart } from '../context/CartContext';
+import { allowedCatalogCategories, sanitizeCategorySelection } from '../data/allowedCategories';
 import { fetchProductFilters, fetchProducts } from '../services/productApi';
 
 const PAGE_SIZE = 24;
@@ -17,12 +18,12 @@ const sortOptions = [
 ];
 
 const deliveryLabels = {
-  today: 'Самовывоз сегодня',
+  today: 'Доставка сегодня',
   tomorrow: 'Доставка завтра',
   '2-3 days': 'Доставка 2-3 дня',
   '3-5 days': 'Доставка 3-5 дней',
   preorder: 'Поставка под заказ',
-  сегодня: 'Самовывоз сегодня',
+  сегодня: 'Доставка сегодня',
   завтра: 'Доставка завтра',
   '2-3 дня': 'Доставка 2-3 дня',
   '3-5 дней': 'Доставка 3-5 дней',
@@ -33,12 +34,37 @@ function formatPrice(value) {
   return String(Math.round(Number(value || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
 
+function formatDeliveryLabel(value) {
+  const normalized = String(value || '').trim().toLowerCase();
+
+  if (!normalized || normalized === 'all') {
+    return 'Срок доставки уточняется';
+  }
+  if (normalized.includes('сегодня') || normalized === 'today') {
+    return 'Доставка сегодня';
+  }
+  if (normalized.includes('завтра') || normalized === 'tomorrow') {
+    return 'Доставка завтра';
+  }
+  if (normalized.includes('2-3')) {
+    return 'Доставка 2-3 дня';
+  }
+  if (normalized.includes('3-5')) {
+    return 'Доставка 3-5 дней';
+  }
+  if (normalized.includes('предзаказ') || normalized === 'preorder') {
+    return 'Поставка под заказ';
+  }
+
+  return String(deliveryLabels[value] || value || 'Срок доставки уточняется').replace(/самовывоз/gi, 'Доставка');
+}
+
 function readFilters(searchParams) {
   const page = Math.max(Number.parseInt(searchParams.get('page') || '1', 10) || 1, 1);
 
   return {
     search: searchParams.get('search') || '',
-    categories: searchParams.getAll('categories').filter(Boolean),
+    categories: sanitizeCategorySelection(searchParams.getAll('categories')),
     brands: searchParams.getAll('brands').filter(Boolean),
     priceMin: searchParams.get('priceMin') || '',
     priceMax: searchParams.get('priceMax') || '',
@@ -55,7 +81,7 @@ function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [products, setProducts] = useState([]);
-  const [catalogCategories, setCatalogCategories] = useState([]);
+  const [catalogCategories, setCatalogCategories] = useState(allowedCatalogCategories);
   const [catalogBrands, setCatalogBrands] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -135,7 +161,7 @@ function ProductsPage() {
         if (isCancelled) {
           return;
         }
-        setCatalogCategories(response.categories || []);
+        setCatalogCategories(allowedCatalogCategories);
         setCatalogBrands(response.brands || []);
       } catch (requestError) {
         if (!isCancelled) {
@@ -340,7 +366,7 @@ function ProductsPage() {
                           key={product.productCode || product.externalCode || product.name}
                           product={product}
                           formatPrice={formatPrice}
-                          deliveryLabel={deliveryLabels[product.delivery] || 'Срок уточняется'}
+                          deliveryLabel={formatDeliveryLabel(product.delivery)}
                           onAddToCart={handleAddToCart}
                         />
                       ))}

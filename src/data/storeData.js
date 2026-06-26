@@ -1,22 +1,43 @@
-﻿export const navLinks = [
-  'Смартфоны',
-  'Ноутбуки',
-  'Телевизоры',
-  'Крупная техника',
-  'Гаджеты',
-  'Дом и ремонт',
-  'Акции'
-];
+import { allowedCatalogCategories, buildAllowedCategoryCards } from './allowedCategories';
 
-export const categoryCards = [
-  { title: 'Смартфоны', subtitle: 'Хиты 2026', tone: 'sun' },
-  { title: 'Ноутбуки', subtitle: 'Для работы и игр', tone: 'mint' },
-  { title: 'Телевизоры', subtitle: '4K и OLED', tone: 'ink' },
-  { title: 'Наушники', subtitle: 'Шумоподавление', tone: 'peach' },
-  { title: 'Пылесосы', subtitle: 'Умная уборка', tone: 'sand' },
-  { title: 'Кофемашины', subtitle: 'Домашний бариста', tone: 'berry' },
-  { title: 'Смарт-часы', subtitle: 'Спорт и стиль', tone: 'sky' },
-  { title: 'Игровые консоли', subtitle: 'Новое поколение', tone: 'lime' }
+export const navLinks = allowedCatalogCategories;
+
+export const categoryCards = buildAllowedCategoryCards(
+  [],
+  ['sun', 'mint', 'ink', 'peach', 'sand', 'berry', 'sky', 'lime']
+);
+
+export const featuredCategoryTiles = [
+  {
+    title: 'Ноутбуки',
+    params: { search: 'ноутбук', categories: ['Компьютеры и комплектующие'] },
+    imageUrl: '/category-images/laptops.webp'
+  },
+  {
+    title: 'ОЗУ',
+    params: { search: 'оперативная память', categories: ['Компьютеры и комплектующие'] },
+    imageUrl: '/category-images/ram.webp'
+  },
+  {
+    title: 'Видеокарты',
+    params: { search: 'видеокарта', categories: ['Компьютеры и комплектующие'] },
+    imageUrl: '/category-images/gpu.webp'
+  },
+  {
+    title: 'Корпуса',
+    params: { search: 'корпус', categories: ['Компьютеры и комплектующие'] },
+    imageUrl: '/category-images/cases.webp'
+  },
+  {
+    title: 'Мониторы',
+    params: { search: 'монитор', categories: ['Компьютеры и комплектующие'] },
+    imageUrl: '/category-images/monitors.webp'
+  },
+  {
+    title: 'SSD накопители',
+    params: { search: 'ssd', categories: ['Носители информации'] },
+    imageUrl: '/category-images/ssd.webp'
+  }
 ];
 
 export const promoCards = [
@@ -55,7 +76,7 @@ export const products = [
     oldPrice: '149 990 KZT',
     tag: 'Хит',
     rating: '4.9/5',
-    delivery: 'Самовывоз сегодня'
+    delivery: 'Доставка сегодня'
   },
   {
     name: 'Вижн 55 OLED',
@@ -79,7 +100,7 @@ export const products = [
     oldPrice: '349 990 KZT',
     tag: 'Выбор профи',
     rating: '4.8/5',
-    delivery: 'Самовывоз сегодня'
+    delivery: 'Доставка сегодня'
   },
   {
     name: 'ХоумКул 12',
@@ -103,7 +124,7 @@ export const products = [
     oldPrice: '159 990 KZT',
     tag: 'Новинка',
     rating: '4.6/5',
-    delivery: 'Самовывоз сегодня'
+    delivery: 'Доставка сегодня'
   }
 ];
 
@@ -128,7 +149,7 @@ export const perks = [
 
 export const storeStats = [
   { label: '350+ брендов', value: 'Под рукой' },
-  { label: '1200 пунктов', value: 'Самовывоза' },
+  { label: 'Доставка', value: 'По городу' },
   { label: '24/7 поддержка', value: 'Всегда рядом' }
 ];
 
@@ -147,7 +168,7 @@ export const drawerBuyerLinks = [
   { label: 'Сервис', to: '/business' }
 ];
 
-export const footerCatalogLinks = ['Смартфоны', 'Ноутбуки', 'Техника для кухни', 'Игровые решения'];
+export const footerCatalogLinks = allowedCatalogCategories;
 
 export const footerBuyerLinks = [
   { label: 'Доставка и оплата', to: '/business' },
@@ -158,17 +179,7 @@ export const footerBuyerLinks = [
 
 export const footerContacts = ['+7 707 000 00 00', 'support@technonord.kz', '09:00 - 23:00'];
 
-export const catalogCategories = [
-  'Смартфоны',
-  'Планшеты',
-  'Ноутбуки',
-  'Телевизоры',
-  'Аудио',
-  'Кухня',
-  'Умный дом',
-  'Игровые решения',
-  'Бытовая техника'
-];
+export const catalogCategories = allowedCatalogCategories;
 
 export const catalogBrands = [
   'Нова',
